@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package auth.v1;
+
+option go_package = "raqimetry-auth/proto/auth/v1;authv1";
+
+service AuthService {
+  // Login menggunakan email/username dan password
+  rpc Login(LoginRequest) returns (TokenResponse);
+
+  // Registrasi user baru (role default editor, atau admin via seed)
+  rpc Register(RegisterRequest) returns (UserInfo);
+
+  // Rotasi refresh token untuk mendapatkan access token baru
+  rpc RefreshToken(RefreshTokenRequest) returns (TokenResponse);
+
+  // Mencabut (revoke) refresh token
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+
+  // Validasi JWT access token (dipanggil oleh middleware api/app)
+  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+
+  // Mengambil data user berdasarkan UUID
+  rpc GetUser(GetUserRequest) returns (UserInfo);
+}
+
+message LoginRequest {
+  string identifier = 1; // email atau username
+  string password = 2;
+}
+
+message RegisterRequest {
+  string email = 1;
+  string username = 2;
+  string password = 3;
+  string full_name = 4;
+  string role = 5; // "admin" atau "editor"
+}
+
+message RefreshTokenRequest {
+  string refresh_token = 1;
+}
+
+message LogoutRequest {
+  string refresh_token = 1;
+}
+
+message LogoutResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ValidateTokenRequest {
+  string access_token = 1;
+}
+
+message ValidateTokenResponse {
+  bool valid = 1;
+  UserInfo user = 2;
+}
+
+message GetUserRequest {
+  string id = 1;
+}
+
+message UserInfo {
+  string id = 1;
+  string email = 2;
+  string username = 3;
+  string full_name = 4;
+  string role = 5;
+  bool is_active = 6;
+  string created_at = 7;
+  string updated_at = 8;
+}
+
+message TokenResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  string token_type = 3;
+  int64 expires_in_seconds = 4;
+  UserInfo user = 5;
+}

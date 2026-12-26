@@ -1,0 +1,26 @@
+# Binaries & build artifacts
+bin/
+api-auth
+migrate
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test & coverage
+*.test
+*.out
+coverage.txt
+
+# Environment & secrets
+.env
+*.env
+!*.env.example
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+.gitkeep
+Thumbs.db
