@@ -605,6 +605,118 @@ func (x *TokenResponse) GetUser() *UserInfo {
 	return nil
 }
 
+type ChangePasswordRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	OldPassword   string                 `protobuf:"bytes,2,opt,name=old_password,json=oldPassword,proto3" json:"old_password,omitempty"`
+	NewPassword   string                 `protobuf:"bytes,3,opt,name=new_password,json=newPassword,proto3" json:"new_password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangePasswordRequest) Reset() {
+	*x = ChangePasswordRequest{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangePasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangePasswordRequest) ProtoMessage() {}
+
+func (x *ChangePasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangePasswordRequest.ProtoReflect.Descriptor instead.
+func (*ChangePasswordRequest) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ChangePasswordRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *ChangePasswordRequest) GetOldPassword() string {
+	if x != nil {
+		return x.OldPassword
+	}
+	return ""
+}
+
+func (x *ChangePasswordRequest) GetNewPassword() string {
+	if x != nil {
+		return x.NewPassword
+	}
+	return ""
+}
+
+type ChangePasswordResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangePasswordResponse) Reset() {
+	*x = ChangePasswordResponse{}
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangePasswordResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangePasswordResponse) ProtoMessage() {}
+
+func (x *ChangePasswordResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_auth_v1_auth_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangePasswordResponse.ProtoReflect.Descriptor instead.
+func (*ChangePasswordResponse) Descriptor() ([]byte, []int) {
+	return file_proto_auth_v1_auth_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *ChangePasswordResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
+func (x *ChangePasswordResponse) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
 var File_proto_auth_v1_auth_proto protoreflect.FileDescriptor
 
 const file_proto_auth_v1_auth_proto_rawDesc = "" +
@@ -652,14 +764,22 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\n" +
 	"token_type\x18\x03 \x01(\tR\ttokenType\x12,\n" +
 	"\x12expires_in_seconds\x18\x04 \x01(\x03R\x10expiresInSeconds\x12%\n" +
-	"\x04user\x18\x05 \x01(\v2\x11.auth.v1.UserInfoR\x04user2\x86\x03\n" +
+	"\x04user\x18\x05 \x01(\v2\x11.auth.v1.UserInfoR\x04user\"v\n" +
+	"\x15ChangePasswordRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12!\n" +
+	"\fold_password\x18\x02 \x01(\tR\voldPassword\x12!\n" +
+	"\fnew_password\x18\x03 \x01(\tR\vnewPassword\"L\n" +
+	"\x16ChangePasswordResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage2\xd9\x03\n" +
 	"\vAuthService\x126\n" +
 	"\x05Login\x12\x15.auth.v1.LoginRequest\x1a\x16.auth.v1.TokenResponse\x127\n" +
 	"\bRegister\x12\x18.auth.v1.RegisterRequest\x1a\x11.auth.v1.UserInfo\x12D\n" +
 	"\fRefreshToken\x12\x1c.auth.v1.RefreshTokenRequest\x1a\x16.auth.v1.TokenResponse\x129\n" +
 	"\x06Logout\x12\x16.auth.v1.LogoutRequest\x1a\x17.auth.v1.LogoutResponse\x12N\n" +
 	"\rValidateToken\x12\x1d.auth.v1.ValidateTokenRequest\x1a\x1e.auth.v1.ValidateTokenResponse\x125\n" +
-	"\aGetUser\x12\x17.auth.v1.GetUserRequest\x1a\x11.auth.v1.UserInfoB%Z#raqimetry-auth/proto/auth/v1;authv1b\x06proto3"
+	"\aGetUser\x12\x17.auth.v1.GetUserRequest\x1a\x11.auth.v1.UserInfo\x12Q\n" +
+	"\x0eChangePassword\x12\x1e.auth.v1.ChangePasswordRequest\x1a\x1f.auth.v1.ChangePasswordResponseB%Z#raqimetry-auth/proto/auth/v1;authv1b\x06proto3"
 
 var (
 	file_proto_auth_v1_auth_proto_rawDescOnce sync.Once
@@ -673,39 +793,43 @@ func file_proto_auth_v1_auth_proto_rawDescGZIP() []byte {
 	return file_proto_auth_v1_auth_proto_rawDescData
 }
 
-var file_proto_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_proto_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_proto_auth_v1_auth_proto_goTypes = []any{
-	(*LoginRequest)(nil),          // 0: auth.v1.LoginRequest
-	(*RegisterRequest)(nil),       // 1: auth.v1.RegisterRequest
-	(*RefreshTokenRequest)(nil),   // 2: auth.v1.RefreshTokenRequest
-	(*LogoutRequest)(nil),         // 3: auth.v1.LogoutRequest
-	(*LogoutResponse)(nil),        // 4: auth.v1.LogoutResponse
-	(*ValidateTokenRequest)(nil),  // 5: auth.v1.ValidateTokenRequest
-	(*ValidateTokenResponse)(nil), // 6: auth.v1.ValidateTokenResponse
-	(*GetUserRequest)(nil),        // 7: auth.v1.GetUserRequest
-	(*UserInfo)(nil),              // 8: auth.v1.UserInfo
-	(*TokenResponse)(nil),         // 9: auth.v1.TokenResponse
+	(*LoginRequest)(nil),           // 0: auth.v1.LoginRequest
+	(*RegisterRequest)(nil),        // 1: auth.v1.RegisterRequest
+	(*RefreshTokenRequest)(nil),    // 2: auth.v1.RefreshTokenRequest
+	(*LogoutRequest)(nil),          // 3: auth.v1.LogoutRequest
+	(*LogoutResponse)(nil),         // 4: auth.v1.LogoutResponse
+	(*ValidateTokenRequest)(nil),   // 5: auth.v1.ValidateTokenRequest
+	(*ValidateTokenResponse)(nil),  // 6: auth.v1.ValidateTokenResponse
+	(*GetUserRequest)(nil),         // 7: auth.v1.GetUserRequest
+	(*UserInfo)(nil),               // 8: auth.v1.UserInfo
+	(*TokenResponse)(nil),          // 9: auth.v1.TokenResponse
+	(*ChangePasswordRequest)(nil),  // 10: auth.v1.ChangePasswordRequest
+	(*ChangePasswordResponse)(nil), // 11: auth.v1.ChangePasswordResponse
 }
 var file_proto_auth_v1_auth_proto_depIdxs = []int32{
-	8, // 0: auth.v1.ValidateTokenResponse.user:type_name -> auth.v1.UserInfo
-	8, // 1: auth.v1.TokenResponse.user:type_name -> auth.v1.UserInfo
-	0, // 2: auth.v1.AuthService.Login:input_type -> auth.v1.LoginRequest
-	1, // 3: auth.v1.AuthService.Register:input_type -> auth.v1.RegisterRequest
-	2, // 4: auth.v1.AuthService.RefreshToken:input_type -> auth.v1.RefreshTokenRequest
-	3, // 5: auth.v1.AuthService.Logout:input_type -> auth.v1.LogoutRequest
-	5, // 6: auth.v1.AuthService.ValidateToken:input_type -> auth.v1.ValidateTokenRequest
-	7, // 7: auth.v1.AuthService.GetUser:input_type -> auth.v1.GetUserRequest
-	9, // 8: auth.v1.AuthService.Login:output_type -> auth.v1.TokenResponse
-	8, // 9: auth.v1.AuthService.Register:output_type -> auth.v1.UserInfo
-	9, // 10: auth.v1.AuthService.RefreshToken:output_type -> auth.v1.TokenResponse
-	4, // 11: auth.v1.AuthService.Logout:output_type -> auth.v1.LogoutResponse
-	6, // 12: auth.v1.AuthService.ValidateToken:output_type -> auth.v1.ValidateTokenResponse
-	8, // 13: auth.v1.AuthService.GetUser:output_type -> auth.v1.UserInfo
-	8, // [8:14] is the sub-list for method output_type
-	2, // [2:8] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	8,  // 0: auth.v1.ValidateTokenResponse.user:type_name -> auth.v1.UserInfo
+	8,  // 1: auth.v1.TokenResponse.user:type_name -> auth.v1.UserInfo
+	0,  // 2: auth.v1.AuthService.Login:input_type -> auth.v1.LoginRequest
+	1,  // 3: auth.v1.AuthService.Register:input_type -> auth.v1.RegisterRequest
+	2,  // 4: auth.v1.AuthService.RefreshToken:input_type -> auth.v1.RefreshTokenRequest
+	3,  // 5: auth.v1.AuthService.Logout:input_type -> auth.v1.LogoutRequest
+	5,  // 6: auth.v1.AuthService.ValidateToken:input_type -> auth.v1.ValidateTokenRequest
+	7,  // 7: auth.v1.AuthService.GetUser:input_type -> auth.v1.GetUserRequest
+	10, // 8: auth.v1.AuthService.ChangePassword:input_type -> auth.v1.ChangePasswordRequest
+	9,  // 9: auth.v1.AuthService.Login:output_type -> auth.v1.TokenResponse
+	8,  // 10: auth.v1.AuthService.Register:output_type -> auth.v1.UserInfo
+	9,  // 11: auth.v1.AuthService.RefreshToken:output_type -> auth.v1.TokenResponse
+	4,  // 12: auth.v1.AuthService.Logout:output_type -> auth.v1.LogoutResponse
+	6,  // 13: auth.v1.AuthService.ValidateToken:output_type -> auth.v1.ValidateTokenResponse
+	8,  // 14: auth.v1.AuthService.GetUser:output_type -> auth.v1.UserInfo
+	11, // 15: auth.v1.AuthService.ChangePassword:output_type -> auth.v1.ChangePasswordResponse
+	9,  // [9:16] is the sub-list for method output_type
+	2,  // [2:9] is the sub-list for method input_type
+	2,  // [2:2] is the sub-list for extension type_name
+	2,  // [2:2] is the sub-list for extension extendee
+	0,  // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_proto_auth_v1_auth_proto_init() }
@@ -719,7 +843,7 @@ func file_proto_auth_v1_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_auth_v1_auth_proto_rawDesc), len(file_proto_auth_v1_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

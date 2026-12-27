@@ -24,6 +24,9 @@ type AuthRepository interface {
 	CreateRefreshToken(ctx context.Context, rt *dto.RefreshToken) error
 	GetRefreshTokenByHash(ctx context.Context, hash string) (*dto.RefreshToken, error)
 	RevokeRefreshToken(ctx context.Context, hash string) error
+
+	UpdatePassword(ctx context.Context, userID, passwordHash string) error
+	RevokeAllUserRefreshTokens(ctx context.Context, userID string) error
 }
 
 type authRepository struct {
@@ -126,6 +129,33 @@ func (r *authRepository) RevokeRefreshToken(ctx context.Context, hash string) er
 		return ErrTokenNotFound
 	}
 	return nil
+}
+
+func (r *authRepository) UpdatePassword(ctx context.Context, userID, passwordHash string) error {
+	query := `
+		UPDATE auth.users
+		SET password_hash = $2,
+		    updated_at = NOW()
+		WHERE id = $1
+	`
+	cmd, err := r.pool.Exec(ctx, query, userID, passwordHash)
+	if err != nil {
+		return err
+	}
+	if cmd.RowsAffected() == 0 {
+		return ErrUserNotFound
+	}
+	return nil
+}
+
+func (r *authRepository) RevokeAllUserRefreshTokens(ctx context.Context, userID string) error {
+	query := `
+		UPDATE auth.refresh_tokens
+		SET revoked_at = NOW()
+		WHERE user_id = $1 AND revoked_at IS NULL
+	`
+	_, err := r.pool.Exec(ctx, query, userID)
+	return err
 }
 
 var Module = fx.Module("repository", fx.Provide(NewAuthRepository))

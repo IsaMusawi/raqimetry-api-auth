@@ -22,6 +22,9 @@ service AuthService {
 
   // Mengambil data user berdasarkan UUID
   rpc GetUser(GetUserRequest) returns (UserInfo);
+
+  // Tambahan: Update password oleh user/admin yang sedang login
+  rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
 }
 
 message LoginRequest {
@@ -80,4 +83,15 @@ message TokenResponse {
   string token_type = 3;
   int64 expires_in_seconds = 4;
   UserInfo user = 5;
+}
+
+message ChangePasswordRequest {
+  string user_id = 1;
+  string old_password = 2;
+  string new_password = 3;
+}
+
+message ChangePasswordResponse {
+  bool success = 1;
+  string message = 2;
 }

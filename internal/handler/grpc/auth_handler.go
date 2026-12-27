@@ -115,4 +115,26 @@ func toProtoTokenResponse(pair *dto.TokenPair) *authv1.TokenResponse {
 	}
 }
 
+func (h *AuthGRPCHandler) ChangePassword(ctx context.Context, req *authv1.ChangePasswordRequest) (*authv1.ChangePasswordResponse, error) {
+	if req.UserId == "" || req.OldPassword == "" || req.NewPassword == "" {
+		return nil, status.Error(codes.InvalidArgument, "user_id, old_password, dan new_password wajib diisi")
+	}
+
+	err := h.svc.ChangePassword(ctx, req.UserId, req.OldPassword, req.NewPassword)
+	if err != nil {
+		if errors.Is(err, service.ErrInvalidCredentials) {
+			return nil, status.Error(codes.Unauthenticated, "password lama salah")
+		}
+		if errors.Is(err, service.ErrInactiveUser) {
+			return nil, status.Error(codes.PermissionDenied, err.Error())
+		}
+		return nil, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+
+	return &authv1.ChangePasswordResponse{
+		Success: true,
+		Message: "password berhasil diperbarui",
+	}, nil
+}
+
 var Module = fx.Module("grpc_handler", fx.Provide(NewAuthGRPCHandler))

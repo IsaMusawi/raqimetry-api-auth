@@ -29,6 +29,7 @@ type AuthService interface {
 	Logout(ctx context.Context, rawRefreshToken string) error
 	ValidateToken(ctx context.Context, accessToken string) (*dto.User, error)
 	GetUser(ctx context.Context, id string) (*dto.User, error)
+	ChangePassword(ctx context.Context, userID, oldPassword, newPassword string) error
 }
 
 type authService struct {
@@ -178,6 +179,41 @@ func (s *authService) issueTokenPair(ctx context.Context, u *dto.User) (*dto.Tok
 		ExpiresInSeconds: s.tokens.AccessTTLSeconds(),
 		User:             u,
 	}, nil
+}
+
+func (s *authService) ChangePassword(ctx context.Context, userID, oldPassword, newPassword string) error {
+	if userID == "" || oldPassword == "" {
+		return ErrInvalidCredentials
+	}
+	if len(newPassword) < 8 {
+		return fmt.Errorf("password baru minimal 8 karakter")
+	}
+
+	u, err := s.repo.GetUserByID(ctx, userID)
+	if err != nil {
+		if errors.Is(err, repository.ErrUserNotFound) {
+			return ErrInvalidCredentials
+		}
+		return err
+	}
+	if !u.IsActive {
+		return ErrInactiveUser
+	}
+	if err := security.VerifyPassword(u.PasswordHash, oldPassword); err != nil {
+		return ErrInvalidCredentials
+	}
+
+	newHash, err := security.HashPassword(newPassword)
+	if err != nil {
+		return err
+	}
+	if err := s.repo.UpdatePassword(ctx, userID, newHash); err != nil {
+		return err
+	}
+
+	// Cabut seluruh refresh token aktif agar sesi lama dipaksa login ulang
+	_ = s.repo.RevokeAllUserRefreshTokens(ctx, userID)
+	return nil
 }
 
 var Module = fx.Module("service", fx.Provide(NewAuthService))
