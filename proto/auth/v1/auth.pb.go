@@ -337,6 +337,7 @@ type ValidateTokenResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Valid         bool                   `protobuf:"varint,1,opt,name=valid,proto3" json:"valid,omitempty"`
 	User          *UserInfo              `protobuf:"bytes,2,opt,name=user,proto3" json:"user,omitempty"`
+	PayloadKey    string                 `protobuf:"bytes,3,opt,name=payload_key,json=payloadKey,proto3" json:"payload_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -383,6 +384,13 @@ func (x *ValidateTokenResponse) GetUser() *UserInfo {
 		return x.User
 	}
 	return nil
+}
+
+func (x *ValidateTokenResponse) GetPayloadKey() string {
+	if x != nil {
+		return x.PayloadKey
+	}
+	return ""
 }
 
 type GetUserRequest struct {
@@ -536,6 +544,7 @@ type TokenResponse struct {
 	TokenType        string                 `protobuf:"bytes,3,opt,name=token_type,json=tokenType,proto3" json:"token_type,omitempty"`
 	ExpiresInSeconds int64                  `protobuf:"varint,4,opt,name=expires_in_seconds,json=expiresInSeconds,proto3" json:"expires_in_seconds,omitempty"`
 	User             *UserInfo              `protobuf:"bytes,5,opt,name=user,proto3" json:"user,omitempty"`
+	PayloadKey       string                 `protobuf:"bytes,6,opt,name=payload_key,json=payloadKey,proto3" json:"payload_key,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -603,6 +612,13 @@ func (x *TokenResponse) GetUser() *UserInfo {
 		return x.User
 	}
 	return nil
+}
+
+func (x *TokenResponse) GetPayloadKey() string {
+	if x != nil {
+		return x.PayloadKey
+	}
+	return ""
 }
 
 type ChangePasswordRequest struct {
@@ -741,10 +757,12 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\"9\n" +
 	"\x14ValidateTokenRequest\x12!\n" +
-	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\"T\n" +
+	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\"u\n" +
 	"\x15ValidateTokenResponse\x12\x14\n" +
 	"\x05valid\x18\x01 \x01(\bR\x05valid\x12%\n" +
-	"\x04user\x18\x02 \x01(\v2\x11.auth.v1.UserInfoR\x04user\" \n" +
+	"\x04user\x18\x02 \x01(\v2\x11.auth.v1.UserInfoR\x04user\x12\x1f\n" +
+	"\vpayload_key\x18\x03 \x01(\tR\n" +
+	"payloadKey\" \n" +
 	"\x0eGetUserRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\xd8\x01\n" +
 	"\bUserInfo\x12\x0e\n" +
@@ -757,14 +775,16 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\a \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\b \x01(\tR\tupdatedAt\"\xcb\x01\n" +
+	"updated_at\x18\b \x01(\tR\tupdatedAt\"\xec\x01\n" +
 	"\rTokenResponse\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
 	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\x12\x1d\n" +
 	"\n" +
 	"token_type\x18\x03 \x01(\tR\ttokenType\x12,\n" +
 	"\x12expires_in_seconds\x18\x04 \x01(\x03R\x10expiresInSeconds\x12%\n" +
-	"\x04user\x18\x05 \x01(\v2\x11.auth.v1.UserInfoR\x04user\"v\n" +
+	"\x04user\x18\x05 \x01(\v2\x11.auth.v1.UserInfoR\x04user\x12\x1f\n" +
+	"\vpayload_key\x18\x06 \x01(\tR\n" +
+	"payloadKey\"v\n" +
 	"\x15ChangePasswordRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12!\n" +
 	"\fold_password\x18\x02 \x01(\tR\voldPassword\x12!\n" +
@@ -779,7 +799,7 @@ const file_proto_auth_v1_auth_proto_rawDesc = "" +
 	"\x06Logout\x12\x16.auth.v1.LogoutRequest\x1a\x17.auth.v1.LogoutResponse\x12N\n" +
 	"\rValidateToken\x12\x1d.auth.v1.ValidateTokenRequest\x1a\x1e.auth.v1.ValidateTokenResponse\x125\n" +
 	"\aGetUser\x12\x17.auth.v1.GetUserRequest\x1a\x11.auth.v1.UserInfo\x12Q\n" +
-	"\x0eChangePassword\x12\x1e.auth.v1.ChangePasswordRequest\x1a\x1f.auth.v1.ChangePasswordResponseB%Z#raqimetry-auth/proto/auth/v1;authv1b\x06proto3"
+	"\x0eChangePassword\x12\x1e.auth.v1.ChangePasswordRequest\x1a\x1f.auth.v1.ChangePasswordResponseB$Z\"raqimetry-app/proto/auth/v1;authv1b\x06proto3"
 
 var (
 	file_proto_auth_v1_auth_proto_rawDescOnce sync.Once

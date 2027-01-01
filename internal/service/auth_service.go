@@ -27,7 +27,7 @@ type AuthService interface {
 	Login(ctx context.Context, identifier, password string) (*dto.TokenPair, error)
 	RefreshToken(ctx context.Context, rawRefreshToken string) (*dto.TokenPair, error)
 	Logout(ctx context.Context, rawRefreshToken string) error
-	ValidateToken(ctx context.Context, accessToken string) (*dto.User, error)
+	ValidateToken(ctx context.Context, accessToken string) (*dto.User, string, error)
 	GetUser(ctx context.Context, id string) (*dto.User, error)
 	ChangePassword(ctx context.Context, userID, oldPassword, newPassword string) error
 }
@@ -133,19 +133,20 @@ func (s *authService) Logout(ctx context.Context, rawRefreshToken string) error 
 	return s.repo.RevokeRefreshToken(ctx, hash)
 }
 
-func (s *authService) ValidateToken(ctx context.Context, accessToken string) (*dto.User, error) {
+func (s *authService) ValidateToken(ctx context.Context, accessToken string) (*dto.User, string, error) {
 	if accessToken == "" {
-		return nil, ErrInvalidToken
+		return nil, "", ErrInvalidToken
 	}
 	claims, err := s.tokens.ParseAccessToken(accessToken)
 	if err != nil {
-		return nil, ErrInvalidToken
+		return nil, "", ErrInvalidToken
 	}
 	u, err := s.repo.GetUserByID(ctx, claims.UserID)
 	if err != nil || !u.IsActive {
-		return nil, ErrInvalidToken
+		return nil, "", ErrInvalidToken
 	}
-	return u, nil
+	payloadKey := s.tokens.DerivePayloadKey(claims.UserID, claims.ID)
+	return u, payloadKey, nil
 }
 
 func (s *authService) GetUser(ctx context.Context, id string) (*dto.User, error) {
@@ -153,7 +154,7 @@ func (s *authService) GetUser(ctx context.Context, id string) (*dto.User, error)
 }
 
 func (s *authService) issueTokenPair(ctx context.Context, u *dto.User) (*dto.TokenPair, error) {
-	accessToken, err := s.tokens.GenerateAccessToken(u)
+	accessToken, jti, err := s.tokens.GenerateAccessToken(u)
 	if err != nil {
 		return nil, err
 	}
@@ -178,6 +179,7 @@ func (s *authService) issueTokenPair(ctx context.Context, u *dto.User) (*dto.Tok
 		TokenType:        constant.TOKEN_TYPE_BEARER,
 		ExpiresInSeconds: s.tokens.AccessTTLSeconds(),
 		User:             u,
+		PayloadKey:       s.tokens.DerivePayloadKey(u.ID, jti),
 	}, nil
 }
 

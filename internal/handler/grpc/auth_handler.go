@@ -68,13 +68,14 @@ func (h *AuthGRPCHandler) Logout(ctx context.Context, req *authv1.LogoutRequest)
 }
 
 func (h *AuthGRPCHandler) ValidateToken(ctx context.Context, req *authv1.ValidateTokenRequest) (*authv1.ValidateTokenResponse, error) {
-	u, err := h.svc.ValidateToken(ctx, req.AccessToken)
+	u, payloadKey, err := h.svc.ValidateToken(ctx, req.AccessToken)
 	if err != nil {
 		return &authv1.ValidateTokenResponse{Valid: false}, nil
 	}
 	return &authv1.ValidateTokenResponse{
-		Valid: true,
-		User:  toProtoUser(u),
+		Valid:      true,
+		User:       toProtoUser(u),
+		PayloadKey: payloadKey,
 	}, nil
 }
 
@@ -112,6 +113,7 @@ func toProtoTokenResponse(pair *dto.TokenPair) *authv1.TokenResponse {
 		TokenType:        pair.TokenType,
 		ExpiresInSeconds: pair.ExpiresInSeconds,
 		User:             toProtoUser(pair.User),
+		PayloadKey:       pair.PayloadKey,
 	}
 }
 

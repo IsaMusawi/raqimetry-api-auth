@@ -1,8 +1,10 @@
 package security
 
 import (
+	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -63,7 +65,19 @@ func (t *TokenHelper) RefreshExpiresAt() time.Time {
 	return time.Now().Add(t.refreshTTL)
 }
 
-func (t *TokenHelper) GenerateAccessToken(u *dto.User) (string, error) {
+func (t *TokenHelper) DerivePayloadKey(userID, jti string) string {
+	mac := hmac.New(sha256.New, t.secret)
+	_, _ = mac.Write([]byte("raqimetry-payload-key:" + userID + ":" + jti))
+	return base64.StdEncoding.EncodeToString(mac.Sum(nil))
+}
+
+func (t *TokenHelper) GenerateAccessToken(u *dto.User) (string, string, error) {
+	jtiBuf := make([]byte, 16)
+	if _, err := rand.Read(jtiBuf); err != nil {
+		return "", "", err
+	}
+	jti := hex.EncodeToString(jtiBuf)
+
 	now := time.Now()
 	claims := JWTClaims{
 		UserID:   u.ID,
@@ -71,6 +85,7 @@ func (t *TokenHelper) GenerateAccessToken(u *dto.User) (string, error) {
 		Username: u.Username,
 		Role:     u.Role,
 		RegisteredClaims: jwt.RegisteredClaims{
+			ID:        jti,
 			Subject:   u.ID,
 			IssuedAt:  jwt.NewNumericDate(now),
 			ExpiresAt: jwt.NewNumericDate(now.Add(t.accessTTL)),
@@ -79,7 +94,11 @@ func (t *TokenHelper) GenerateAccessToken(u *dto.User) (string, error) {
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString(t.secret)
+	signed, err := token.SignedString(t.secret)
+	if err != nil {
+		return "", "", err
+	}
+	return signed, jti, nil
 }
 
 func (t *TokenHelper) GenerateRefreshToken() (raw string, hash string, err error) {

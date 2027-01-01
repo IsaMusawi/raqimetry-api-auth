@@ -29,4 +29,5 @@ type TokenPair struct {
 	TokenType        string `json:"token_type"`
 	ExpiresInSeconds int64  `json:"expires_in_seconds"`
 	User             *User  `json:"user"`
+	PayloadKey       string `json:"payload_key,omitempty"`
 }
